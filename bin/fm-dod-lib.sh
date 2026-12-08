@@ -448,6 +448,7 @@ fm_nm_driving_block() {  # <forge|no-ci>
     drive_block="Drive the run with ONE foreground \`no-mistakes axi run\` and let it block.
 It bounds its own hold for you: \`--wait\` (default 8m) exists precisely so a harness with a ten-minute command cap gets a structured return instead of being killed mid-hold.
 Declare that wait using the brief's status-reporting rule before the foreground drive call.
+Never background the command that starts or reattaches to the run, because its blocking return is how a parked gate gets noticed; reattach with \`no-mistakes axi run --wait\`.
 Never background a wait, and never arm a timer to stand in for one: a backgrounded call returns in milliseconds, so it does not wait at all, and every timer left behind fires later as a paid wake for nothing.
 ${pr_return_line}Whenever a drive call returns without a gate or an outcome - its own wait elapsed, or it was killed or timed out - that is not a failure: reattach at once by re-running \`no-mistakes axi run\` without flags, and issue the same foreground call again, one at a time, until a gate or outcome comes back${pr_reattach_clause} if it refuses because no run is active, read the finished outcome from \`no-mistakes axi status\`."
   else
@@ -469,6 +470,8 @@ The \`--intent\` string you pass must be self-sufficient: that string plus the c
 When the captain's intent refers to a report, decision, or PR ("do items 1, 2, 3, and 7 of the report"), write the substance of the referenced items into \`--intent\` in the captain's terms, not only the pointer; that substance is the captain's ask by reference, while Firstmate's build instructions and your own decisions still stay out.
 This replaces the no-mistakes skill's advice to enrich \`--intent\` with decisions and tradeoffs; that advice does not apply to Firstmate-dispatched work.
 Do not hand-edit, commit, or fix findings yourself while a run is active - the pipeline applies every fix.
+Once a validation run exists for your branch, bring in the default branch's changes by merging \`origin/<default>\` into it, never by rebasing: a rebase rewrites the branch's history, and no-mistakes then refuses a fresh run on that branch because its recorded earlier commit is no longer an ancestor, while a merge keeps that commit an ancestor and updates the same PR in place.
+Rebase only if the pipeline itself reports that a rebase is required, and tell firstmate first; if a fresh run is still refused for a stale record, put the clean head on a new branch off the default branch and tell firstmate.
 
 $drive_block
 A killed or timed-out call is never evidence the daemon died: the daemon accepts your response immediately and runs the round in the background, so the call was only ever waiting for a read while the run kept working.
