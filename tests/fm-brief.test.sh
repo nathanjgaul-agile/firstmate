@@ -1256,6 +1256,9 @@ test_workers_wait_without_spending_turns() {
   assert_grep "issue the same foreground call again" "$brief" \
     "the no-mistakes DOD must reattach with the same foreground call"
   assert_no_grep "background the drive call" "$brief" "the no-mistakes DOD still backgrounds the drive call"
+  assert_grep "Never background the command that starts or reattaches to the run" "$brief" \
+    "the no-mistakes DOD must forbid backgrounding the run command"
+  assert_grep "reattach with \`no-mistakes axi run --wait\`" "$brief" "the no-mistakes DOD must name the reattach command"
 
   FM_SECONDMATE_CHARTER='Supervise the alpha domain.' \
     FM_HOME="$home" "$ROOT/bin/fm-brief.sh" brief-wait-sm --secondmate --no-projects >/dev/null 2>&1 \
@@ -1280,6 +1283,10 @@ test_wait_no_turns_absent_keeps_the_previous_brief() {
   assert_grep "natural checkpoint" "$brief" "an absent flag dropped the unprompted inbox check"
   assert_no_grep "Do not poll or list the inbox while waiting" "$brief" "an absent flag still added the no-poll inbox line"
   assert_grep "background the drive call" "$brief" "an absent flag replaced the backgrounded drive text"
+  assert_grep "merging \`origin/<default>\` into it, never by rebasing" "$brief" \
+    "the no-mistakes DOD must require merging, not rebasing, once a run exists"
+  assert_grep "put the clean head on a new branch off the default branch and tell firstmate" "$brief" \
+    "the no-mistakes DOD must name the stale-record fallback"
   assert_no_grep "issue the same foreground call again" "$brief" \
     "an absent flag still asked for the foreground reattach"
   pass "fm-brief: without config/wait-no-turns the brief and drive text stay as they were"
